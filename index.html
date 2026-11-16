@@ -383,6 +383,12 @@ header [class^=cloud] ellipse{opacity:.28}
 .winter-bubble::after{content:'';position:absolute;left:var(--tail,75%);bottom:-8px;width:14px;height:14px;background:#fff;border-right:1.5px solid #bcd6ee;border-bottom:1.5px solid #bcd6ee;transform:translateX(-50%) rotate(45deg)}
 .winter-msg{display:inline-block;margin-top:10px;background:#fff;border:1.5px solid #bcd6ee;color:#1e2f63;border-radius:14px;padding:7px 14px;font-size:13px;font-weight:600;box-shadow:0 2px 10px rgba(56,120,190,.12);transition:opacity .4s}
 .winter-bubble.fade,.winter-msg.fade{opacity:0}
+
+.winter-bubble.hop{animation:wbHop .9s ease 2}
+@keyframes wbHop{0%,100%{translate:0 0}30%{translate:0 -10px}55%{translate:0 0}75%{translate:0 -4px}}
+.ws-snowman.hop{animation:wsHop .9s ease 2!important}
+@keyframes wsHop{0%,100%{transform:translateY(0)}30%{transform:translateY(-8px)}55%{transform:translateY(0)}75%{transform:translateY(-3px)}}
+.winter-toast{display:none!important}
 </style>
 </head>
 <body>
@@ -1211,20 +1217,31 @@ updH();updCI();renderMap(ROOM_NAMES[0]);showEmpty();initMob();
   };}
 
   // ひとことメッセージ（常設＋定期）
-  var base=['❄ 冬季限定版です。今日も寒い中おつかれさまです！','☕ 手が冷えたら、あったかい飲み物でひと休み','⛄ 倉庫は冷えます。あったかくしてピッキングを','🎁 今日のピッキングもあと少し！','🧣 冬季限定版、営業中です','🧤 段ボールで手が乾燥しがち。ハンドクリームを','🍊 こたつにみかん、まだ少し先かな','💧 暖房で乾燥中。水分補給も忘れずに','🦶 足元から冷えます。カイロ大活躍の季節','⭐ いつもピッキングありがとうございます','🌨 外は雪かな？たまには窓の外も','🧥 倉庫の出入り、上着を忘れずに','📦 重い箱は腰を落として。ぎっくり腰注意！','🫖 ほっと一息、それも大事な仕事です','❄ 冬の倉庫、今日もありがとうございます','🍠 焼き芋がおいしい季節ですね','⛄ 雪だるまも応援しています','🌡 寒暖差に気をつけて、体調管理を','✨ ゆっくり確実に、今日もノーミスで','🧦 靴下二枚ばき、おすすめです'];
+  var base=[
+    '今日もいい感じです、たぶん','寒い中おつかれさまです。ぼくは寒いの平気ですけど','急がなくても、棚は逃げません','あと少しですよ、知らんけど','見つからない商品も、だいたいどこかにあります',
+    '今日もちゃんと動いてて、えらい','ひと休みしても、ぼくがここで見張ってます','手、冷たくないですか？ぼくはずっと冷たいです','その調子です。…何の調子かは知りませんが','今日の分、もう半分くらい終わった気がしません？',
+    '立ちっぱなしは慣れてます','暖房の近くには置かないでください','今日の検索、ちゃんと見てましたよ','春が来たら…いや、考えないでおこう','鼻のにんじん、在庫ありますか？','ルミコって光るんですよね。うらやましい',
+    '検索されると、ちょっとうれしい','ぼくの分まで、あったかくしてくださいね','今日も一日、ここから応援してます','迷ったら、また検索してください。いつでもどうぞ','📦を3回押すと何か起きるらしいですよ','こたつにみかん。ぼくは入れません'];
   var recent=[];
+  // 固定の休憩時間（10:30〜10:40、15:00〜15:10）は専用のひとことを固定表示
+  function breakMsg(){var d=new Date(),mm=d.getHours()*60+d.getMinutes(),w=d.getDay();if(w===0||w===6)return null;
+    if(mm>=630&&mm<640)return '10時半、休憩の時間です。ちょっとひと息どうぞ';
+    if(mm>=900&&mm<910)return '3時ですね。おやつ休憩、ぼくは見なかったことにします';
+    return null;}
   function pick(){
+    var bm=breakMsg();if(bm)return bm;
     var d=new Date(),h=d.getHours(),w=d.getDay(),m=d.getMonth()+1,dt=d.getDate(),ex=[];
-    if(h<10)ex.push('🌅 おはようございます！朝の倉庫は特に冷えます','☀ 今日も一日よろしくお願いします');
-    else if(h>=11&&h<13)ex.push('🍜 もうすぐお昼。あったかいものが恋しい','🍙 しっかり食べて午後もがんばりましょう');
-    else if(h>=14&&h<16)ex.push('🍵 3時のおやつ休憩、そろそろかも？');
-    else if(h>=17)ex.push('🌙 今日もおつかれさまでした！','🌆 暗くなるのが早いですね。帰り道に気をつけて');
-    if(w===5)ex.push('🎉 金曜日！あともうひと踏ん張り');
-    if(w===1)ex.push('💪 月曜日、ゆっくりエンジンかけていきましょう');
-    if(m===12&&dt>=20&&dt<=25)ex.push('🎄 メリークリスマス！','🎅 サンタさんもピッキング中かも');
-    if(m===12&&dt>=26)ex.push('🧹 年末ラストスパート！今年もありがとうございました');
-    if(m===1&&dt<=10)ex.push('🎍 あけましておめでとうございます！今年もよろしくお願いします');
-    var all=ex.concat(ex).concat(base).filter(function(x){return recent.indexOf(x)<0;});if(!all.length){recent=[];all=base;}var t=all[Math.floor(Math.random()*all.length)];recent.push(t);if(recent.length>12)recent.shift();return t;
+    if(h<10)ex.push('おはようございます。今日もぼちぼちいきましょう');
+    else if(h>=11&&h<13)ex.push('お昼ですね。しっかり食べてきてください。ぼくは雪で大丈夫です');
+    else if(h>=17)ex.push('おつかれさまでした。気をつけて帰ってくださいね。ぼくは夜勤です');
+    if(w===1)ex.push('月曜日ですね。ゆっくりエンジンかけていきましょう');
+    if(w===5)ex.push('金曜日！あとちょっと。ぼくは週末もここです');
+    if(m===12&&dt>=20&&dt<=25)ex.push('メリークリスマス。サンタさんの倉庫も今ごろ大変そう');
+    if(m===12&&dt>=26)ex.push('今年もおつかれさまでした。来年もここで立ってます');
+    if(m===1&&dt<=10)ex.push('あけましておめでとうございます。今年もよろしくです');
+    if(m===2&&dt>=20)ex.push('最近ちょっと暖かい…気のせいですよね？');
+    var all=ex.concat(ex).concat(base).filter(function(x){return recent.indexOf(x)<0;});if(!all.length){recent=[];all=base;}
+    var t=all[Math.floor(Math.random()*all.length)];recent.push(t);if(recent.length>12)recent.shift();return t;
   }
   var cur=pick();
   // 雪だるまの吹き出し（MAP側）
@@ -1240,21 +1257,22 @@ updH();updCI();renderMap(ROOM_NAMES[0]);showEmpty();initMob();
   }
   window.addEventListener('resize',placeBub);setTimeout(placeBub,50);setInterval(placeBub,2000);
   function setAll(t){cur=t;
-    [bub].concat([].slice.call(document.querySelectorAll('.winter-msg'))).forEach(function(el){if(!el)return;el.classList.add('fade');setTimeout(function(){el.textContent=t;el.classList.remove('fade');placeBub();},400);});
+    [bub].concat([].slice.call(document.querySelectorAll('.winter-msg'))).forEach(function(el){if(!el)return;el.classList.add('fade');setTimeout(function(){el.textContent=t;el.classList.remove('fade');placeBub();toast();},400);});
   }
   if(bub){bub.textContent=cur;placeBub();}
-  function toast(t){
-    document.querySelectorAll('.winter-toast').forEach(function(x){x.remove();});
-    var el=document.createElement('div');el.className='winter-toast';el.textContent=t;document.body.appendChild(el);
-    requestAnimationFrame(function(){el.classList.add('show');});
-    setTimeout(function(){el.classList.remove('show');setTimeout(function(){el.remove();},500);},7000);
+  // 画面下のトーストは廃止：代わりに雪だるまの吹き出しがぴょんと跳ねて知らせる
+  function toast(){
+    if(!bub)return;bub.classList.remove('hop');void bub.offsetWidth;bub.classList.add('hop');
+    var sm=sc2&&sc2.querySelector('.ws-snowman');if(sm){sm.classList.remove('hop');void sm.getBoundingClientRect();sm.classList.add('hop');}
   }
   setTimeout(function(){toast(cur);},900);
   // 1分ごとに吹き出しを入れ替え、20分ごとにトーストでも表示
   // 30秒ごとに入れ替え（タイマーが止まる端末でも時刻基準で確実に更新）、10分ごとにトースト
   var lastChange=Date.now(),lastToast=Date.now();
   function rotate(){var n=Date.now();
-    if(n-lastChange>=30000){lastChange=n;setAll(pick());}
+    var bm=breakMsg();
+    if(bm){if(cur!==bm){lastChange=n;setAll(bm);}}
+    else if(n-lastChange>=30000){lastChange=n;setAll(pick());}
     if(n-lastToast>=600000){lastToast=n;toast(cur);}
   }
   setInterval(rotate,5000);
